@@ -1,0 +1,68 @@
+//kage:unit pixels
+
+// Pigment: turns a crisp shape mask into a watercolour deposit — ragged
+// bled edge, darker rim where the wash dried, granulation, uneven density.
+// Drawn with a multiply blend so overlapping pigments glaze, never cover.
+package main
+
+var Color vec4 // straight rgb; a = how much pigment
+var Seed float
+var Scale float
+var Body float // 0 watercolour (texture in transparency), 1 gouache (texture in tone)
+
+func hash(p vec2) float {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
+}
+
+func noise(p vec2) float {
+	i := floor(p)
+	f := fract(p)
+	u := f * f * (3.0 - 2.0*f)
+	return mix(mix(hash(i), hash(i+vec2(1, 0)), u.x), mix(hash(i+vec2(0, 1)), hash(i+vec2(1, 1)), u.x), u.y)
+}
+
+func fbm(p vec2) float {
+	v := 0.0
+	amp := 0.5
+	q := p
+	for i := 0; i < 4; i++ {
+		v += amp * noise(q)
+		q = q*2.03 + vec2(17.0, 9.0)
+		amp *= 0.5
+	}
+	return v
+}
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	p := dstPos.xy / Scale
+	// Bleed: read the mask through a little turbulence.
+	w := vec2(fbm(p*0.045+Seed), fbm(p*0.045+Seed+5.2)) - 0.5
+	src := srcPos + w*mix(5.0, 2.2, Body)*Scale
+	m := imageSrc0At(src).a
+	if m <= 0.003 {
+		return vec4(0)
+	}
+	// Rim: inside the shape but near its edge, where pigment pools.
+	r := 4.0 * Scale
+	avg := 0.0
+	avg += imageSrc0At(src + vec2(r, 0)).a
+	avg += imageSrc0At(src - vec2(r, 0)).a
+	avg += imageSrc0At(src + vec2(0, r)).a
+	avg += imageSrc0At(src - vec2(0, r)).a
+	avg += imageSrc0At(src + vec2(r, r)*0.7).a
+	avg += imageSrc0At(src - vec2(r, r)*0.7).a
+	avg += imageSrc0At(src + vec2(r, -r)*0.7).a
+	avg += imageSrc0At(src - vec2(r, -r)*0.7).a
+	avg /= 8.0
+	rim := clamp((m-avg)*2.2, 0.0, 1.0)
+
+	dens := 0.78 + 0.32*fbm(p*0.012+Seed*1.3) // slow mottling across the shape
+	gran := 0.86 + 0.24*fbm(p*0.42+Seed*3.1)  // fine tooth granulation
+	a := Color.a * m * mix(dens*gran, 1.0, Body)
+	a = clamp(a+rim*0.22*Color.a*(1.0-Body), 0.0, 1.0)
+	// Gouache keeps its body opaque; the brush shows in the tone instead:
+	// slow strokes of light and shade, a fine tooth, a darker dried edge.
+	tone := mix(1.0, 0.9+0.13*dens+0.07*(gran-1.0)*2.0, Body)
+	rgb := Color.rgb * tone * (1.0 - rim*mix(0.16, 0.10, Body))
+	return vec4(rgb*a, a)
+}

@@ -1,0 +1,57 @@
+//kage:unit pixels
+
+// Watercolour wash: the colour field under the glyphs, with blotchy bled
+// edges, pigment granulating into the paper's tooth, and the darker rim a
+// wash leaves where it dries. Source 0 is the colour field, already smooth.
+package main
+
+var Scale float
+var Seed float
+
+func hash(p vec2) float {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
+}
+
+func noise(p vec2) float {
+	i := floor(p)
+	f := fract(p)
+	u := f * f * (3.0 - 2.0*f)
+	return mix(mix(hash(i), hash(i+vec2(1, 0)), u.x), mix(hash(i+vec2(0, 1)), hash(i+vec2(1, 1)), u.x), u.y)
+}
+
+func fbm(p vec2) float {
+	v := 0.0
+	amp := 0.5
+	q := p
+	for i := 0; i < 4; i++ {
+		v += amp * noise(q)
+		q = q*2.07 + vec2(11.0, 5.0)
+		amp *= 0.5
+	}
+	return v
+}
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	c := imageSrc0At(srcPos)
+	if c.a <= 0.002 {
+		return vec4(0)
+	}
+	rgb := c.rgb / c.a
+	p := dstPos.xy / Scale
+
+	// Bloom: the wash creeps unevenly into the paper.
+	n := fbm(p*0.018 + Seed)
+	a := c.a * (1.0 + (n-0.5)*0.9)
+	a = smoothstep(0.04, 0.5, a) * min(c.a*1.6, 1.0)
+
+	// Granulation: pigment settles in the tooth.
+	g := fbm(p*0.22 + Seed*2.0)
+	a *= 0.8 + 0.4*g
+
+	// Dried rim: darker where the wash thins out at its edge.
+	rim := smoothstep(0.03, 0.12, a) * (1.0 - smoothstep(0.12, 0.35, a))
+	rgb *= 1.0 - rim*0.22
+
+	a = clamp(a*color.a, 0.0, 1.0)
+	return vec4(rgb*a, a)
+}
