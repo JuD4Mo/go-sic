@@ -1,0 +1,50 @@
+name: Feature request
+description: Suggest an idea or an improvement for Go(sic).
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Significant architectural or artistic changes are discussed here
+        before anyone starts on them, so a clear description helps a lot.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The problem or the creative goal behind the request.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How you imagine it working. Sketches and mock-ups are welcome.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Conversion engine (styles, tone, colour, character sets)
+        - Presets
+        - Export formats
+        - Interface and tools
+        - Visual identity
+        - Command line and batch mode
+        - Translations
+        - Performance
+        - Packaging and platforms
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principles
+      description: See the Principles section of CONTRIBUTING.md.
+      options:
+        - label: The conversion stays neutral by default; any new look is an option, not a default.
+        - label: I am willing to help implement this.

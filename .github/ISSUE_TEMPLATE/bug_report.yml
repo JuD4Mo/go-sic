@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in Go(sic) does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. For security issues, please follow
+        [SECURITY.md](https://github.com/JuD4Mo/go-sic/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open an image…
+        2. Choose the braille style…
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Go(sic) version
+      description: Output of `gosic -version`, or the commit if you built from source.
+      placeholder: "Go(sic) 0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux (X11)
+        - Linux (Wayland)
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution, desktop and GPU
+      placeholder: "Ubuntu 24.04, GNOME, NVIDIA RTX 2060"
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Release package
+        - go install
+        - Built from source
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal output
+      description: Anything Go(sic) printed when run from a terminal.
+      render: text
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or files
+      description: |
+        A screenshot helps with visual problems. If a specific image triggers the bug, attach it
+        only if you have the right to share it.
