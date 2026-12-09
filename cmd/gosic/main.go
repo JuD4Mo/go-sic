@@ -17,6 +17,9 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
+// version is set at release time: -ldflags "-X main.version=1.2.3".
+var version = "dev"
+
 func main() {
 	s := core.Defaults()
 	// The language is known before the flags are described, so -h speaks it.
@@ -45,7 +48,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, h("uso: gosic [opciones] [imagen]", "usage: gosic [options] [image]"))
 		flag.PrintDefaults()
 	}
+	showVersion := flag.Bool("version", false, h("mostrar la versión y salir", "print the version and exit"))
 	flag.Parse()
+	if *showVersion {
+		fmt.Println("Go(sic)", version)
+		return
+	}
 	preferDesktopGL()
 	s.Style, s.Dither = core.Style(*style), core.Dither(*dither)
 	s.Color = core.ColorMode(*color)
