@@ -41,6 +41,14 @@ speaks English and Spanish.
 - **Batch mode** from the command line, for scripts.
 - **English and Spanish** interface, switchable while the app runs.
 
+## Download
+
+Get the latest build from [Releases](https://github.com/JuD4Mo/gosic/releases):
+
+- **Linux** (tested): `gosic-<version>-linux-amd64.tar.gz` → extract and run `./install.sh`
+  (installs to `~/.local` and adds Go(sic) to the app menu; `./uninstall.sh` removes it).
+- **Windows** (experimental, untested, unsigned): `gosic-<version>-windows-amd64.zip`.
+
 ## A neutral engine
 
 > The identity belongs to Go(sic). The work belongs to you.
@@ -127,11 +135,24 @@ ES, run `GOSIC_GL=es ./gosic`.
 | `internal/ui` | The studio: an immediate-mode interface, views, history, clipboard and translations. |
 | `internal/sample` | Procedural sample images, so no third-party imagery is needed. |
 
+## Releasing
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) when a tag is pushed:
+
+```bash
+git tag -a v0.1.0 -m "Go(sic) v0.1.0"
+git push origin v0.1.0
+```
+
+The workflow runs the tests, builds the Linux and Windows packages with the version
+taken from the tag (`gosic -version`), and publishes them with `SHA256SUMS.txt`.
+CI (`ci.yml`) runs the same checks on every push and pull request.
+
 ## Testing
 
 ```bash
-go test ./...
 go vet ./...
+go test -race ./...
 ```
 
 ## Limitations
@@ -140,6 +161,11 @@ go vet ./...
 - No editing tools yet (pencil, eraser, selection), and no project files: a
   work is defined by its image and settings until you export it.
 - Settings are not remembered between sessions.
+
+## License
+
+Go(sic) is released under the [MIT License](LICENSE). The embedded typefaces are
+under the SIL Open Font License 1.1 (see below).
 
 ## Credits
 
