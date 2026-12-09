@@ -170,6 +170,24 @@ go test -race ./...
   work is defined by its image and settings until you export it.
 - Settings are not remembered between sessions.
 
+## Contributing
+
+Contributions are welcome, whether you fix a bug, translate the interface,
+make the app faster, test it on Windows or propose a new idea. If this is your
+first contribution to an open-source project, that is welcome too.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, the
+  architecture, the conventions and the pull request process.
+- Use the [issue templates](https://github.com/JuD4Mo/go-sic/issues/new/choose)
+  to report a bug or suggest a feature. Please discuss significant
+  architectural or artistic changes in an issue before you start.
+- Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+- Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Go(sic) has one rule above the others: the identity belongs to Go(sic), and
+the work belongs to the user. Contributions should keep the app fast,
+accessible, visually consistent and free for people to make their own art.
+
 ## License
 
 Go(sic) is released under the [MIT License](LICENSE). The embedded typefaces are
