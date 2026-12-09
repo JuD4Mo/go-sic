@@ -1,0 +1,127 @@
+name: Release
+
+# Push a tag like v0.1.0 to build Go(sic) for Linux and Windows and publish a
+# GitHub release with the downloads attached.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Built on the oldest supported Ubuntu so the binary runs on older glibc.
+          - os: ubuntu-22.04
+            goos: linux
+            asset: linux-amd64
+          - os: ubuntu-24.04
+            goos: windows
+            asset: windows-amd64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Resolve version
+        id: v
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Linux build dependencies
+        if: matrix.goos == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libxrandr-dev libxcursor-dev \
+            libxinerama-dev libxi-dev libxxf86vm-dev libasound2-dev pkg-config
+
+      - name: Build (Linux)
+        if: matrix.goos == 'linux'
+        run: |
+          go build -trimpath -ldflags "-s -w -X main.version=${{ steps.v.outputs.version }}" \
+            -o build/gosic ./cmd/gosic
+
+      # Ebitengine needs no cgo on Windows; -H windowsgui hides the console.
+      - name: Build (Windows)
+        if: matrix.goos == 'windows'
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: |
+          go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=${{ steps.v.outputs.version }}" \
+            -o build/gosic.exe ./cmd/gosic
+
+      - name: Package (Linux)
+        if: matrix.goos == 'linux'
+        run: |
+          NAME="gosic-${{ steps.v.outputs.tag }}-${{ matrix.asset }}"
+          mkdir -p "dist/$NAME/licenses"
+          cp build/gosic README.md LICENSE packaging/linux/install.sh packaging/linux/uninstall.sh \
+            packaging/linux/gosic.desktop "dist/$NAME/"
+          cp assets/brand/icon-256.png "dist/$NAME/gosic.png"
+          cp assets/fonts/OFL-*.txt "dist/$NAME/licenses/"
+          chmod +x "dist/$NAME/gosic" "dist/$NAME/install.sh" "dist/$NAME/uninstall.sh"
+          tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+          rm -rf "dist/$NAME"
+
+      - name: Package (Windows)
+        if: matrix.goos == 'windows'
+        run: |
+          NAME="gosic-${{ steps.v.outputs.tag }}-${{ matrix.asset }}"
+          mkdir -p "dist/$NAME/licenses"
+          cp build/gosic.exe README.md LICENSE "dist/$NAME/"
+          cp assets/fonts/OFL-*.txt "dist/$NAME/licenses/"
+          (cd dist && zip -qr "$NAME.zip" "$NAME")
+          rm -rf "dist/$NAME"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Go(sic) ${{ inputs.tag || github.ref_name }}
+          body_path: packaging/release-notes.md
+          generate_release_notes: true
+          files: dist/*

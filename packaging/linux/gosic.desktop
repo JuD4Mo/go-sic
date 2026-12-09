@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Go(sic)
+GenericName=ASCII Art Studio
+GenericName[es]=Estudio de arte ASCII
+Comment=Any image, written in characters
+Comment[es]=Cualquier imagen, escrita en caracteres
+Exec=gosic %f
+Icon=gosic
+Terminal=false
+Categories=Graphics;2DGraphics;
+MimeType=image/png;image/jpeg;image/gif;image/webp;
+Keywords=ascii;art;braille;text;image;

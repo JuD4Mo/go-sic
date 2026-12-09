@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Vet, test and cross-build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      # Ebitengine links against X11 and OpenGL through cgo on Linux.
+      - name: Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libxrandr-dev libxcursor-dev \
+            libxinerama-dev libxi-dev libxxf86vm-dev libasound2-dev pkg-config xvfb
+
+      - name: go vet
+        run: go vet ./...
+
+      # The interface package needs a display to initialise; xvfb provides one.
+      - name: go test -race
+        run: xvfb-run -a go test -race -count=1 ./...
+
+      - name: Windows cross-build
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: go build -o /dev/null ./cmd/gosic
