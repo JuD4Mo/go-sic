@@ -43,7 +43,7 @@ speaks English and Spanish.
 
 ## Download
 
-Get the latest build from [Releases](https://github.com/JuD4Mo/gosic/releases):
+Get the latest build from [Releases](https://github.com/JuD4Mo/go-sic/releases):
 
 - **Linux** (tested): `gosic-<version>-linux-amd64.tar.gz` → extract and run `./install.sh`
   (installs to `~/.local` and adds Go(sic) to the app menu; `./uninstall.sh` removes it).
@@ -68,6 +68,14 @@ sudo apt install libgl1-mesa-dev libxxf86vm-dev libasound2-dev zenity
 ```
 
 Clipboard support on Linux uses `wl-clipboard` (Wayland) or `xclip` (X11).
+
+Install the latest version with Go:
+
+```bash
+go install github.com/JuD4Mo/go-sic/cmd/gosic@latest
+```
+
+Or build from a clone:
 
 ```bash
 go build -o gosic ./cmd/gosic

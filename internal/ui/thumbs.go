@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/JuD4Mo/gosic/internal/core"
-	"github.com/JuD4Mo/gosic/internal/render"
+	"github.com/JuD4Mo/go-sic/internal/core"
+	"github.com/JuD4Mo/go-sic/internal/render"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 

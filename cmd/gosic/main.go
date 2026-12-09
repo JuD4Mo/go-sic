@@ -12,8 +12,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/JuD4Mo/gosic/internal/core"
-	"github.com/JuD4Mo/gosic/internal/ui"
+	"github.com/JuD4Mo/go-sic/internal/core"
+	"github.com/JuD4Mo/go-sic/internal/ui"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 

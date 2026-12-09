@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/JuD4Mo/gosic/internal/render"
+	"github.com/JuD4Mo/go-sic/internal/render"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"

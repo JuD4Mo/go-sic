@@ -6,7 +6,7 @@ import (
 	"image/color"
 	"math"
 
-	"github.com/JuD4Mo/gosic/internal/core"
+	"github.com/JuD4Mo/go-sic/internal/core"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 

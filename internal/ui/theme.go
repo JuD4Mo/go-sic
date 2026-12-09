@@ -5,8 +5,8 @@ package ui
 import (
 	"image/color"
 
-	"github.com/JuD4Mo/gosic/assets"
-	"github.com/JuD4Mo/gosic/internal/brand"
+	"github.com/JuD4Mo/go-sic/assets"
+	"github.com/JuD4Mo/go-sic/internal/brand"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 

@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/JuD4Mo/gosic/assets"
-	"github.com/JuD4Mo/gosic/internal/core"
-	"github.com/JuD4Mo/gosic/internal/render"
-	"github.com/JuD4Mo/gosic/internal/sample"
+	"github.com/JuD4Mo/go-sic/assets"
+	"github.com/JuD4Mo/go-sic/internal/core"
+	"github.com/JuD4Mo/go-sic/internal/render"
+	"github.com/JuD4Mo/go-sic/internal/sample"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/ncruces/zenity"
 )

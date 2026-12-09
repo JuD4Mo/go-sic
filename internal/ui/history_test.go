@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/JuD4Mo/gosic/internal/core"
+	"github.com/JuD4Mo/go-sic/internal/core"
 )
 
 func settle(h *history, s core.Settings) {

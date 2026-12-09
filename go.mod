@@ -1,4 +1,4 @@
-module github.com/JuD4Mo/gosic
+module github.com/JuD4Mo/go-sic
 
 go 1.27.1
 

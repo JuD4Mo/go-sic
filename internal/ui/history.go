@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/JuD4Mo/gosic/internal/core"
+import "github.com/JuD4Mo/go-sic/internal/core"
 
 // history keeps settled looks for undo and redo. A change is recorded once
 // the hand has let go and the settings have been still for a moment, so one
